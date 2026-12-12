@@ -299,9 +299,9 @@
                 message = response.MessageText;
                 showForm = false;
 
+                await jsRuntime.InvokeVoidAsync("alert",message);
+
                 StateHasChanged();
-                
-                await LoadItems();
             }
             else
             {
@@ -341,9 +341,11 @@
 
             var success = await itemService.DeleteItemAsync(item.ItemID);
 
-            if (success)
+            if (success.StatusCode == 200)
             {
-                message = "Item deleted successfully.";
+                await jsRuntime.InvokeVoidAsync("alert", success.MessageText);
+
+                //StateHasChanged();
                 await LoadItems();
             }
             else

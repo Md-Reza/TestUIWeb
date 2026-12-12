@@ -26,17 +26,15 @@ namespace WebTestProgram.Service
                 ?? new List<ItemViewModel>();
         }
 
-        public async Task<bool> DeleteItemAsync(long itemId)
-        {
-            var response = await _httpClient.DeleteAsync(
-                $"api/data/items/{itemId}");
-
-            return response.IsSuccessStatusCode;
-        }
-
         public async Task<IResponseViewModel> SaveItemAsync(ItemDto itemDto)
         {
             var res = await _httpClient.PostAsJsonAsync($"api/data/Saveitem", itemDto);
+            var result = await res.Content.ReadFromJsonAsync<IResponseViewModel>();
+            return result;
+        }
+        public async Task<IResponseViewModel> DeleteItemAsync(long itemId)
+        {
+            var res = await _httpClient.PostAsync($"api/data/DeleteItem/{itemId}",null);
             var result = await res.Content.ReadFromJsonAsync<IResponseViewModel>();
             return result;
         }
