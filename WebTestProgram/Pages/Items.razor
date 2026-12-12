@@ -1,0 +1,357 @@
+﻿@page "/items"
+
+<PageTitle>Item Management</PageTitle>
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Item Management</h3>
+            <small class="text-muted">Manage your inventory items</small>
+        </div>
+
+        <button class="btn btn-primary" @onclick="AddNew">
+            <i class="bi bi-plus-lg"></i> Add New Item
+        </button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-success">@message</div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    @if (showForm)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">
+                @(isEdit ? "Edit Item" : "Add New Item")
+            </div>
+
+            <div class="card-body">
+                <EditForm Model="itemDto" OnValidSubmit="SaveItem">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Item Name *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="itemDto.Name" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Category</label>
+                            <InputText class="form-control"
+                                       @bind-Value="itemDto.CategoryName" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Cost Price</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="itemDto.CostPrice" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Sale Price</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="itemDto.SalePrice" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Discount</label>
+                            <InputNumber class="form-control"
+                                         @bind-Value="itemDto.Discount" />
+                        </div>
+
+                        <div class="col-md-4 d-flex align-items-center">
+                            <div class="form-check mt-4">
+                                <InputCheckbox class="form-check-input"
+                                               @bind-Value="itemDto.Inactive" />
+                                <label class="form-check-label">
+                                    Inactive
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success"
+                                disabled="@saving">
+                            @(saving ? "Saving..." : "Save Item")
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-secondary ms-2"
+                                @onclick="CancelForm">
+                            Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-5">
+                    <input class="form-control"
+                           placeholder="Search item or category..."
+                           @bind="searchText"
+                           @bind:event="oninput" />
+                </div>
+
+                <div class="col-md-7 text-end">
+                    <span class="text-muted">
+                        Total Items: @FilteredItems.Count()
+                    </span>
+                </div>
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="text-center p-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p>Loading items...</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>SL</th>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th class="text-end">Cost Price</th>
+                                <th class="text-end">Sale Price</th>
+                                <th class="text-end">Discount</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Modified Date</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (!FilteredItems.Any())
+                            {
+                                <tr>
+                                    <td colspan="11"
+                                        class="text-center text-muted p-4">
+                                        No records found.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var (item, index) in
+                                    FilteredItems.Select((x, i) => (x, i)))
+                                {
+                                    <tr>
+                                        <td>@(index + 1)</td>
+                                        <td>@item.ItemID</td>
+                                        <td class="fw-semibold">@item.Name</td>
+                                        <td>@item.CategoryName</td>
+
+                                        <td class="text-end">
+                                            @item.CostPrice.ToString("N2")
+                                        </td>
+
+                                        <td class="text-end">
+                                            @item.SalePrice.ToString("N2")
+                                        </td>
+
+                                        <td class="text-end">
+                                            @item.Discount.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            @if (item.Inactive)
+                                            {
+                                                <span class="badge bg-danger">
+                                                    Inactive
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <td>
+                                            @item.CreatedDate.ToString("dd-MMM-yyyy")
+                                        </td>
+
+                                        <td>
+                                            @item.ModifiedDate.ToString("dd-MMM-yyyy")
+                                        </td>
+
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-primary me-1"
+                                                    title="Edit"
+                                                    @onclick="() => EditItem(item)">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    title="Delete"
+                                                    @onclick="() => DeleteItem(item)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool isLoading = false;
+    private List<ItemViewModel> items = new();
+    private ItemDto itemDto = new();
+
+    private bool saving = false;
+    private bool showForm = false;
+    private bool isEdit = false;
+
+    private string searchText = "";
+    private string? message;
+    private string? errorMessage;
+
+    private IEnumerable<ItemViewModel> FilteredItems => items.Where(x =>
+            string.IsNullOrWhiteSpace(searchText) ||
+            (x.Name?.Contains(searchText,
+                StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (x.CategoryName?.Contains(searchText,
+                StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        await LoadItems();
+        isLoading = false;
+    }
+
+    async Task LoadItems() => items = await  itemService.GetAllItemsAsync();
+
+
+    private void AddNew()
+    {
+        itemDto = new ItemDto();
+        isEdit = false;
+        showForm = true;
+        message = null;
+        errorMessage = null;
+    }
+
+    private void EditItem(ItemViewModel item)
+    {
+        itemDto = new ItemDto
+        {
+            ItemID = item.ItemID,
+            Name = item.Name,
+            CategoryName = item.CategoryName,
+            CostPrice = item.CostPrice,
+            SalePrice = item.SalePrice,
+            Discount = item.Discount,
+            Inactive = item.Inactive
+        };
+
+        isEdit = true;
+        showForm = true;
+        message = null;
+        errorMessage = null;
+    }
+
+    private async Task SaveItem()
+    {
+        if (string.IsNullOrWhiteSpace(itemDto.Name))
+        {
+            errorMessage = "Item name is required.";
+            return;
+        }
+
+        try
+        {
+            saving = true;
+            errorMessage = null;
+            message = null;
+
+            var response = await itemService.SaveItemAsync(itemDto);
+
+            if (response.StatusCode == 200)
+            {
+                message = response.MessageText;
+                showForm = false;
+
+                await LoadItems();
+            }
+            else
+            {
+                errorMessage = response.MessageText;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private void CancelForm()
+    {
+        showForm = false;
+        errorMessage = null;
+    }
+
+    private async Task DeleteItem(ItemViewModel item)
+    {
+        bool confirmed = await jsRuntime.InvokeAsync<bool>(
+            "confirm",
+            $"Are you sure you want to delete '{item.Name}'?"
+        );
+
+        if (!confirmed)
+            return;
+
+        try
+        {
+            errorMessage = null;
+            message = null;
+
+            var success = await itemService.DeleteItemAsync(item.ItemID);
+
+            if (success)
+            {
+                message = "Item deleted successfully.";
+                await LoadItems();
+            }
+            else
+            {
+                errorMessage = "Unable to delete item.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}
