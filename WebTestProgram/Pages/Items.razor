@@ -299,6 +299,8 @@
                 message = response.MessageText;
                 showForm = false;
 
+                StateHasChanged();
+                
                 await LoadItems();
             }
             else
