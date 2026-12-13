@@ -1,0 +1,316 @@
+﻿@page "/employees"
+<PageTitle>Employee Management</PageTitle>
+
+<div class="container-fluid mt-4">
+
+    <h3>Employee Management</h3>
+
+    <ul class="nav nav-tabs mt-3">
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "employees" ? "active" : "")"
+                    @onclick='() => activeTab = "employees"'>
+                Employee List
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(activeTab == "ranking" ? "active" : "")"
+                    @onclick='() => activeTab = "ranking"'>
+                Top Salary Ranking
+            </button>
+        </li>
+    </ul>
+
+    @if (activeTab == "employees")
+    {
+        <div class="d-flex justify-content-between align-items-center my-3">
+            <h5>Employee List</h5>
+            <button class="btn btn-primary" @onclick="AddEmployee">
+                + Add Employee
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (employeeViewModels == null || !employeeViewModels.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center">No employees found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in employeeViewModels)
+                        {
+                            <tr>
+                                <td>@item.EmployeeCode</td>
+                                <td>@item.EmployeeName</td>
+                                <td>@item.Email</td>
+                                <td>@item.DepartmentViewModel.DepartmentName</td>
+                                <td>@item.Designation</td>
+                                <td>@item.Salary.ToString("N2")</td>
+                                <td>
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(item.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary me-1"
+                                            title="Edit"
+                                            @onclick="() => EditEmployee(item)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (activeTab == "ranking")
+    {
+        <h5 class="my-3">Top Salary Ranking</h5>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Salary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (salaryRanks == null || !salaryRanks.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center">No ranking data found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in salaryRanks)
+                        {
+                            <tr>
+                                <td>@item.EmployeeCode</td>
+                                <td>@item.EmployeeName</td>
+                                <td>@item.DepartmentViewModel.DepartmentName</td>
+                                <td>@item.Designation</td>
+                                <td>@item.Salary.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+
+@if (showModal)
+{
+    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(isEdit ? "Edit Employee" : "Add Employee")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+
+                <EditForm Model="@employeeModel" OnValidSubmit="SaveEmployee">
+                    <DataAnnotationsValidator />
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Employee Code</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.EmployeeCode" />
+                                <ValidationMessage For="@(() => employeeModel.EmployeeCode)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Employee Name</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.EmployeeName" />
+                                <ValidationMessage For="@(() => employeeModel.EmployeeName)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.Email" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.Phone" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Department</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.DepartmentViewModel.DepartmentName" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Designation</label>
+                                <InputText class="form-control" @bind-Value="employeeModel.Designation" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Joining Date</label>
+                                <InputDate class="form-control" @bind-Value="employeeModel.JoiningDate" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Salary</label>
+                                <InputNumber class="form-control" @bind-Value="employeeModel.Salary" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    <InputCheckbox class="form-check-input" @bind-Value="employeeModel.IsActive" />
+                                    <label class="form-check-label">Active</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseModal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                            @(isSaving ? "Saving..." : "Save")
+                        </button>
+                    </div>
+                </EditForm>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string activeTab = "employees";
+
+    private List<EmployeeViewModel> employeeViewModels = new();
+    private List<EmployeeSalaryRankViewModel> salaryRanks = new();
+
+    private EmployeeViewModel employeeModel = new();
+
+    private bool showModal;
+    private bool isLoading;
+    private bool isEdit;
+    private bool isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        await LoadEmployees();
+        await LoadSalaryRanking();
+        isLoading = false;
+    }
+
+    async Task LoadEmployees() => employeeViewModels = await itemService.EmployeesAsync();
+
+    async Task LoadSalaryRanking() => salaryRanks = await itemService.TopSalaryRankAsync();
+
+    private void AddEmployee()
+    {
+        isEdit = false;
+
+        employeeModel = new EmployeeViewModel
+        {
+            EmployeeID = 0,
+            EmployeeCode = string.Empty,
+            EmployeeName = string.Empty,
+            Email = string.Empty,
+            Phone = string.Empty,
+            DepartmentID = 0,
+            DepartmentViewModel = new DepartmentViewModel(),
+            Designation = string.Empty,
+            JoiningDate = DateTime.Today,
+            Salary = 0,
+            IsActive = true
+        };
+
+        showModal = true;
+    }
+
+    private void EditEmployee(EmployeeViewModel item)
+    {
+        if (item == null)
+            return;
+
+        isEdit = true;
+
+        employeeModel = new EmployeeViewModel
+        {
+            EmployeeID = item.EmployeeID,
+            EmployeeCode = item.EmployeeCode ?? string.Empty,
+            EmployeeName = item.EmployeeName ?? string.Empty,
+            Email = item.Email ?? string.Empty,
+            Phone = item.Phone ?? string.Empty,
+            DepartmentID = item.DepartmentViewModel?.DepartmentID ?? 0,
+
+            DepartmentViewModel = new DepartmentViewModel
+            {
+                DepartmentID = item.DepartmentViewModel?.DepartmentID ?? 0,
+                DepartmentName = item.DepartmentViewModel?.DepartmentName ?? string.Empty
+            },
+
+            Designation = item.Designation ?? string.Empty,
+            JoiningDate = item.JoiningDate,
+            Salary = item.Salary,
+            IsActive = item.IsActive
+        };
+
+        showModal = true;
+    }
+
+    private async Task SaveEmployee()
+    {
+        isSaving = true;
+
+        try
+        {
+            // if (isEdit)
+            //     await itemService.UpdateEmployeeAsync(employeeModel);
+            // else
+            //     await itemService.AddEmployeeAsync(employeeModel);
+
+            showModal = false;
+
+            await LoadEmployees();
+            await LoadSalaryRanking();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+    }
+}

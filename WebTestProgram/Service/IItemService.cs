@@ -1,6 +1,7 @@
 ﻿
 using System.Net.Http.Json;
 using WebTestProgram.Dto;
+using WebTestProgram.Pages;
 using WebTestProgram.ViewModel;
 
 namespace WebTestProgram.Service
@@ -36,6 +37,18 @@ namespace WebTestProgram.Service
         {
             var res = await _httpClient.PostAsync($"api/data/DeleteItem/{itemId}",null);
             var result = await res.Content.ReadFromJsonAsync<IResponseViewModel>();
+            return result;
+        }
+        public async Task<List<EmployeeViewModel>> EmployeesAsync()
+        {
+            var res = await _httpClient.GetAsync($"api/data/Employees");
+            var result = await res.Content.ReadFromJsonAsync<List<EmployeeViewModel>>();
+            return result;
+        }
+        public async Task<List<EmployeeSalaryRankViewModel>> TopSalaryRankAsync()
+        {
+            var res = await _httpClient.GetAsync($"api/data/TopSalaryRank");
+            var result = await res.Content.ReadFromJsonAsync<List<EmployeeSalaryRankViewModel>>();
             return result;
         }
     }

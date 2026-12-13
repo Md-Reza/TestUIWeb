@@ -113,3 +113,62 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+.employee-page {
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.employee-card {
+    padding: 20px;
+    background: var(--rz-base-background-color);
+    border: 1px solid var(--rz-base-300);
+    border-radius: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    padding: 15px 5px;
+}
+
+    .form-grid label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+.form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--rz-base-300);
+    padding-top: 18px;
+    margin-top: 20px;
+}
+
+.rank-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    background: #e8efff;
+    color: #3158b7;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.salary-text {
+    color: #15803d;
+}
+
+@media(max-width:600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-page {
+        padding: 10px;
+    }
+}
